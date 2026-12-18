@@ -14,9 +14,10 @@
     "scripts": {
         "start": [
             "Composer\\Config::disableProcessTimeout",
-            "php -S localhost:8000 -t public"
+            "php -S localhost:8000 -t public public/router.php"
         ],
-        "db:init": "php bin/init-db.php"
+        "db:init": "php bin/init-db.php",
+        "test": "php bin/test-regles.php"
     },
     "config": {
         "sort-packages": true

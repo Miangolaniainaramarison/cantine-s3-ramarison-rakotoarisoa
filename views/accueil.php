@@ -10,12 +10,20 @@
  *   $saisie       : valeurs à remettre dans le formulaire (ou [])
  *   $dateJour     : date du jour passée en paramètre (AAAA-MM-JJ)
  */
-$e = static fn ($valeur): string => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
-$ariary = static fn ($n): string => number_format((int) $n, 0, '', ' ') . ' Ar';
+$e = static function ($valeur): string {
+    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+};
+$ariary = static function ($n): string {
+    return number_format((int) $n, 0, '', ' ') . ' Ar';
+};
 $message = $message ?? null;
 $type = $type ?? 'succes';
 $saisie = $saisie ?? [];
 $dateJour = $dateJour ?? '2026-03-02';
+$basePath = $basePath ?? rtrim(dirname(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/.');
+$urlAction = static function (string $chemin) use ($basePath): string {
+    return rtrim($basePath, '/') . '/' . ltrim($chemin, '/');
+};
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -55,7 +63,7 @@ $dateJour = $dateJour ?? '2026-03-02';
     <?php endif; ?>
 
     <h2>Réserver des repas</h2>
-    <form class="reserver" method="post" action="/reserver">
+    <form class="reserver" method="post" action="<?= $e($urlAction('reserver')) ?>">
         <label>Nom du client
             <input type="text" name="client" value="<?= $e($saisie['client'] ?? '') ?>">
         </label>
@@ -106,7 +114,7 @@ $dateJour = $dateJour ?? '2026-03-02';
                     <td class="nombre"><?= $r['statut'] === 'annulee' ? $ariary($r['remboursement']) : '' ?></td>
                     <td>
                         <?php if ($r['statut'] === 'confirmee'): ?>
-                            <form class="annuler" method="post" action="/annuler/<?= $e($r['id']) ?>">
+                            <form class="annuler" method="post" action="<?= $e($urlAction('annuler/' . $r['id'])) ?>">
                                 <input type="text" name="date_jour" value="<?= $e($dateJour) ?>" aria-label="Date du jour">
                                 <button type="submit">Annuler</button>
                             </form>
